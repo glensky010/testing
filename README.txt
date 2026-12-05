@@ -6,16 +6,15 @@
 - `requirements.txt`: dependency
 
 ## Cara menjalankan di Windows
-1. Extract ZIP.
-2. Buka folder hasil extract di VS Code / terminal.
-3. Buat virtual environment (opsional tetapi disarankan):
-   `py -m venv .venv`
-4. Aktifkan:
-   PowerShell: `.venv\Scripts\Activate.ps1`
-5. Install:
-   `py -m pip install -r requirements.txt`
-6. Jalankan:
-   `streamlit run app.py`
+Jalankan dari folder proyek di PowerShell. Contoh berikut memakai Python 3.14.
+Ganti `-3.14` dengan `-3.12` jika memakai Python 3.12.
+
+   py -3.14 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m streamlit run app.py
+
+Jika folder `.venv` sudah memakai versi Python lain, pilih nama baru seperti `.venv314`
+untuk ketiga perintah tersebut.
 
 ## Fitur yang diminta model
 CSV harus berisi kolom:
@@ -36,4 +35,5 @@ PENTING:
 - Gunakan fitur yang dihitung dengan rumus dan periode yang sama seperti saat model dilatih.
 - Target diasumsikan 1 = naik dan 0 = turun. Pastikan definisi label saat training memang sama.
 - Model joblib memakai custom transformer `Winsorizer`. App menyertakan kelas dengan nama tersebut agar artifact dapat dibaca. Verifikasi hasil prediksi terhadap notebook training sebelum digunakan untuk analisis finansial.
-- Untuk kompatibilitas, dependency scikit-learn dipatok ke 1.6.1, sesuai versi yang tercatat pada artifact.
+- Pakai `app.py`, `requirements.txt`, dan `best_model.joblib` dari versi repositori yang sama.
+  Paket model memerlukan scikit-learn 1.7.2 sebagaimana tercatat di `requirements.txt`.

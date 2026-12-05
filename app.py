@@ -9,7 +9,7 @@ Letakkan best_model.joblib di folder yang sama dengan file ini.
 
 PENTING: fungsi rsi(), build_features(), dan kelas Winsorizer di bawah ini harus
 IDENTIK dengan yang dipakai di notebook training. Jangan diubah sendiri-sendiri.
-Versi scikit-learn harus sama dengan saat model disimpan (1.6.1).
+Versi scikit-learn harus sama dengan versi pada requirements.txt.
 """
 
 import os
@@ -30,7 +30,7 @@ import yfinance as yf
 import sklearn
 from sklearn.base import BaseEstimator, TransformerMixin
 
-TRAIN_SKLEARN_VERSION = "1.6.1"
+TRAIN_SKLEARN_VERSION = "1.7.2"
 
 
 # --------------------------------------------------------------------------
@@ -52,14 +52,6 @@ class Winsorizer(BaseEstimator, TransformerMixin):
 # Model di-pickle sebagai __main__.Winsorizer; daftarkan agar joblib menemukannya.
 import __main__ as _main
 _main.Winsorizer = Winsorizer
-
-# Fallback kompatibilitas bila versi scikit-learn tidak sama (tidak berpengaruh di 1.6.1).
-try:
-    import sklearn.compose._column_transformer as _ct
-    if not hasattr(_ct, "_RemainderColsList"):
-        _ct._RemainderColsList = type("_RemainderColsList", (list,), {})
-except Exception:
-    pass
 
 
 # --------------------------------------------------------------------------
@@ -1439,15 +1431,18 @@ def main():
     page = st.session_state["nav_side"]
 
     if sklearn.__version__ != TRAIN_SKLEARN_VERSION:
-        st.warning(
-            f"Versi scikit-learn di server ({sklearn.__version__}) berbeda dari saat model dilatih "
-            f"({TRAIN_SKLEARN_VERSION}). Prediksi bisa keliru. Pasang scikit-learn=={TRAIN_SKLEARN_VERSION}."
+        st.error(
+            f"Paket model memerlukan scikit-learn {TRAIN_SKLEARN_VERSION}. "
+            f"Environment ini memakai versi {sklearn.__version__}. "
+            "Jalankan `python -m pip install -r requirements.txt` di environment proyek, "
+            "lalu mulai ulang Streamlit."
         )
+        st.stop()
 
     try:
         model = load_model(os.stat(MODEL_PATH).st_mtime_ns)
     except Exception as e:
-        st.error("Model gagal dimuat.")
+        st.error("Model gagal dimuat. Pakai app.py dan best_model.joblib dari versi repositori yang sama.")
         st.exception(e)
         st.stop()
 
